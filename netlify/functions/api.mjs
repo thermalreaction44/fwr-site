@@ -11,8 +11,8 @@
 import { getStore } from "@netlify/blobs";
 import { createPublicKey, verify } from "node:crypto";
 
-const APPLICATION_ID = "1560691694494810132";
-const PUBLIC_KEY = process.env.DISCORD_PUBLIC_KEY || "d6bbcf8ed6aac171a7e3ca0d215eb282300db68e4a97be7169bd3d3d2a09aba6";
+const APPLICATION_ID = "1581290779517784278";
+const PUBLIC_KEY = process.env.DISCORD_PUBLIC_KEY || "12af7101326f316e4a0fd52c57c2f38ce9b7c4b62a577cec70b616181f1fb1bc";
 const ADMIN_USER_ID = "1535014105101107334";
 
 const COMMANDS = [
