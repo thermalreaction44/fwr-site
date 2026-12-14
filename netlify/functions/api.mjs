@@ -62,7 +62,7 @@ export const config = { path: "/api/*" };
 const store = () => getStore("fwr");
 
 async function loadContent() {
-  const base = { standings: { drivers: [], teams: [], updated: null }, announcement: null, blocks: {}, site: { mods: {}, items: {}, pages: [] } };
+  const base = { standings: { drivers: [], teams: [], updated: null }, announcement: null, blocks: {}, site: { mods: {}, items: {}, pages: [], faq: [] } };
   try {
     const saved = await store().get("content", { type: "json" });
     return Object.assign(base, saved || {});
@@ -265,7 +265,7 @@ const PATH_RE = /^[a-z0-9-]+\/\d+(\.\d+){0,12}$/;
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
 
 function cleanSite(input) {
-  const out = { mods: {}, items: {}, pages: [] };
+  const out = { mods: {}, items: {}, pages: [], faq: [] };
   if (!input || typeof input !== "object") return out;
   const seen = new Set(PAGES.concat(["admin"]));
   for (const p of (Array.isArray(input.pages) ? input.pages.slice(0, 15) : [])) {
@@ -283,7 +283,8 @@ function cleanSite(input) {
     if (/^#[0-9a-fA-F]{6}$/.test(m.color)) c.color = m.color;
     if (FONTS.includes(m.font)) c.font = m.font;
     if (SIZES.includes(m.size)) c.size = m.size;
-    if (m.align === "center" || m.align === "left") c.align = m.align;
+    if (["left", "center", "right"].includes(m.align)) c.align = m.align;
+    for (const k of ["bold", "italic", "underline"]) if (typeof m[k] === "boolean") c[k] = m[k];
     if (Object.keys(c).length) out.mods[path] = c;
   }
   for (const id of ids) {
@@ -299,10 +300,15 @@ function cleanSite(input) {
         c.color = /^#[0-9a-fA-F]{6}$/.test(it.color) ? it.color : "#ffffff";
         c.font = FONTS.includes(it.font) ? it.font : "Space Grotesk";
         c.size = SIZES.includes(it.size) ? it.size : "M";
-        c.align = it.align === "center" ? "center" : "left";
+        c.align = ["center", "right"].includes(it.align) ? it.align : "left";
+        c.scale = num(it.scale, 0.3, 6, 1);
+        for (const k of ["bold", "italic", "underline"]) if (typeof it[k] === "boolean") c[k] = it[k];
       }
       return c;
     }).filter(Boolean);
+  }
+  for (const f of (Array.isArray(input.faq) ? input.faq.slice(0, 40) : [])) {
+    if (f && /^[a-z0-9]{3,16}$/.test(String(f.id))) out.faq.push({ id: f.id, q: String(f.q || "").slice(0, 300), a: String(f.a || "").slice(0, 3000) });
   }
   return out;
 }
@@ -373,4 +379,4 @@ function json(obj, status, extra) {
     status: status || 200,
     headers: Object.assign({ "Content-Type": "application/json" }, extra || {}),
   });
-  }
+}
