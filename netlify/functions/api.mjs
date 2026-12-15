@@ -62,7 +62,7 @@ export const config = { path: "/api/*" };
 const store = () => getStore("fwr");
 
 async function loadContent() {
-  const base = { standings: { drivers: [], teams: [], updated: null }, announcement: null, blocks: {}, site: { mods: {}, items: {}, pages: [], faq: [] } };
+  const base = { standings: { drivers: [], teams: [], updated: null }, announcement: null, blocks: {}, site: { mods: {}, items: {}, pages: [], faq: [], races: [] } };
   try {
     const saved = await store().get("content", { type: "json" });
     return Object.assign(base, saved || {});
@@ -265,7 +265,7 @@ const PATH_RE = /^[a-z0-9-]+\/\d+(\.\d+){0,12}$/;
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
 
 function cleanSite(input) {
-  const out = { mods: {}, items: {}, pages: [], faq: [] };
+  const out = { mods: {}, items: {}, pages: [], faq: [], races: [] };
   if (!input || typeof input !== "object") return out;
   const seen = new Set(PAGES.concat(["admin"]));
   for (const p of (Array.isArray(input.pages) ? input.pages.slice(0, 15) : [])) {
@@ -310,6 +310,13 @@ function cleanSite(input) {
   for (const f of (Array.isArray(input.faq) ? input.faq.slice(0, 40) : [])) {
     if (f && /^[a-z0-9]{3,16}$/.test(String(f.id))) out.faq.push({ id: f.id, q: String(f.q || "").slice(0, 300), a: String(f.a || "").slice(0, 3000) });
   }
+  for (const r of (Array.isArray(input.races) ? input.races.slice(0, 80) : [])) {
+    const t = r && new Date(r.at);
+    if (!r || !/^[a-z0-9]{3,16}$/.test(String(r.id)) || !t || isNaN(t)) continue;
+    out.races.push({ id: r.id, tier: String(r.tier || "").slice(0, 30), name: String(r.name || "").slice(0, 60),
+      cc: /^[a-z]{2}$/.test(String(r.cc)) ? r.cc : "", wc: r.wc === true, track: String(r.track || "").slice(0, 80), at: t.toISOString() });
+  }
+  out.races.sort((a, b) => a.at.localeCompare(b.at));
   return out;
 }
 
