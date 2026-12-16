@@ -248,3 +248,310 @@ async function putRaw(path, base64, message) {
 async function putJson(path,value,message) {
   await putRaw(path,Buffer.from(JSON.stringify(value,null,2)).toString('base64'),message);
 }
+// ==========================================
+// SECTION 3 — FWR API HELPERS
+// ==========================================
+
+async function loadPublished() {
+  return await getJson('.fwr/published.json', {
+    site: {},
+    images: [],
+    publishedAt: null
+  });
+}
+
+function cleanSite(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error('Invalid website content.');
+  }
+
+  const site = JSON.parse(JSON.stringify(input));
+
+  if (JSON.stringify(site).length > 5000000) {
+    throw new Error('Website content is too large.');
+  }
+
+  site.items = site.items && typeof site.items === 'object'
+    ? site.items
+    : {};
+
+  site.drawings = Array.isArray(site.drawings)
+    ? site.drawings
+    : [];
+
+  for (const page of PAGES) {
+    if (site.items[page] !== undefined && !Array.isArray(site.items[page])) {
+      site.items[page] = [];
+    }
+  }
+
+  return site;
+}
+
+function collectImageIds(site) {
+  const found = new Set();
+
+  function scan(value) {
+    if (typeof value === 'string') {
+      const matches = value.match(
+        /(?:\/api\/(?:draft-)?img\/)?([a-f0-9]{20})/g
+      ) || [];
+
+      for (const match of matches) {
+        const id = match.replace(/^.*\//, '');
+        if (/^[a-f0-9]{20}$/.test(id)) found.add(id);
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach(scan);
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach(scan);
+    }
+  }
+
+  scan(site);
+  return [...found];
+}
+
+async function signup(req, res) {
+  const ip = String(
+    req.headers['x-forwarded-for'] ||
+    req.socket.remoteAddress ||
+    'unknown'
+  ).split(',')[0].trim();
+
+  const now = Date.now();
+  const previous = signupAttempts.get(ip);
+
+  if (previous && now - previous.start < 3600000 && previous.count >= 5) {
+    return send(res, 429, {
+      error: 'Too many signup attempts. Try again later.'
+    });
+  }
+
+  const record = previous && now - previous.start < 3600000
+    ? previous
+    : { start: now, count: 0 };
+
+  record.count++;
+  signupAttempts.set(ip, record);
+
+  const body = await readJson(req);
+
+  const name = String(body.name || '').trim().slice(0, 80);
+  const email = String(body.email || '').trim().slice(0, 150);
+  const discord = String(body.discord || '').trim().slice(0, 80);
+
+  if (!name || !email || !email.includes('@')) {
+    return send(res, 400, {
+      error: 'Please provide a valid name and email address.'
+    });
+  }
+
+  const signups = await getJson('.fwr/signups.json', []);
+
+  if (!Array.isArray(signups)) {
+    return send(res, 500, { error: 'Signup storage is invalid.' });
+  }
+
+  if (signups.some(
+    entry => String(entry.email || '').toLowerCase() === email.toLowerCase()
+  )) {
+    return send(res, 409, {
+      error: 'This email has already been registered.'
+    });
+  }
+
+  const entry = {
+    id: crypto.randomBytes(8).toString('hex'),
+    name,
+    email,
+    discord,
+    submittedAt: new Date().toISOString()
+  };
+
+  signups.push(entry);
+
+  await putJson(
+    '.fwr/signups.json',
+    signups,
+    'Save FWR signup'
+  );
+
+  if (process.env.WEBHOOK_URL) {
+    try {
+      await fetch(process.env.WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: '🏁 **New FWR signup**',
+          embeds: [{
+            title: 'New Driver Registration',
+            fields: [
+              { name: 'Name', value: name },
+              { name: 'Email', value: email },
+              { name: 'Discord', value: discord || 'Not provided' }
+            ],
+            timestamp: entry.submittedAt
+          }]
+        })
+      });
+    } catch (error) {
+      console.error('FWR webhook error:', error.message);
+    }
+  }
+
+  return send(res, 200, {
+    ok: true,
+    message: 'Your signup has been submitted!'
+  });
+}
+
+async function interaction(req, res) {
+  const signature = req.headers['x-signature-ed25519'];
+  const timestamp = req.headers['x-signature-timestamp'];
+
+  const rawBody = req.rawBody;
+
+  if (!signature || !timestamp || !rawBody) {
+    return send(res, 401, { error: 'Invalid Discord request.' });
+  }
+
+  try {
+    const key = Buffer.from(PUBLIC_KEY, 'hex');
+
+    const prefix = Buffer.from('302a300506032b6570032100', 'hex');
+    const publicKey = crypto.createPublicKey({
+      key: Buffer.concat([prefix, key]),
+      format: 'der',
+      type: 'spki'
+    });
+
+    const valid = crypto.verify(
+      null,
+      Buffer.from(timestamp + rawBody),
+      publicKey,
+      Buffer.from(signature, 'hex')
+    );
+
+    if (!valid) {
+      return send(res, 401, { error: 'Invalid Discord signature.' });
+    }
+
+    const body = typeof req.body === 'object'
+      ? req.body
+      : JSON.parse(rawBody);
+
+    if (body.type === 1) {
+      return send(res, 200, { type: 1 });
+    }
+
+    if (body.type === 2) {
+      return send(res, 200, {
+        type: 4,
+        data: {
+          content: '🏁 Frontier World Racing API is online.',
+          flags: 64
+        }
+      });
+    }
+
+    return send(res, 400, { error: 'Unsupported interaction.' });
+
+  } catch (error) {
+    console.error('Discord interaction error:', error.message);
+    return send(res, 401, { error: 'Discord verification failed.' });
+  }
+}
+
+async function registerCommands(res) {
+  if (!process.env.BOT_TOKEN) {
+    return send(res, 500, {
+      error: 'BOT_TOKEN is not set in Vercel.'
+    });
+  }
+
+  try {
+    const response = await fetch(
+      `${API}/applications/${APPLICATION_ID}/commands`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bot ${process.env.BOT_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify([
+          {
+            name: 'fwr-status',
+            description: 'Check the Frontier World Racing API status'
+          }
+        ])
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      return send(res, 500, {
+        error: data.message || 'Discord command registration failed.'
+      });
+    }
+
+    return send(res, 200, {
+      ok: true,
+      message: 'FWR Discord command registered.'
+    });
+
+  } catch (error) {
+    return send(res, 500, {
+      error: 'Could not connect to Discord.'
+    });
+  }
+}
+
+async function legacyAdmin(req, res) {
+  if (!validSession(req)) return unauthorized(res);
+
+  const body = await readJson(req);
+  const action = String(body.action || '');
+
+  if (action === 'draft') {
+    const site = cleanSite(body.site || {});
+
+    await putJson(
+      '.fwr/draft.json',
+      { site, savedAt: new Date().toISOString() },
+      'Save FWR admin draft'
+    );
+
+    return send(res, 200, { ok: true });
+  }
+
+  if (action === 'publish') {
+    const draft = await getJson('.fwr/draft.json', null);
+
+    if (!draft || !draft.site) {
+      return send(res, 400, {
+        error: 'There is no saved draft to publish.'
+      });
+    }
+
+    const site = cleanSite(draft.site);
+    const content = await loadPublished();
+
+    content.site = site;
+    content.images = collectImageIds(site);
+    content.publishedAt = new Date().toISOString();
+
+    await putJson(
+      '.fwr/published.json',
+      content,
+      'Publish FWR website content'
+    );
+
+    return send(res, 200, { ok: true });
+  }
+
+  return send(res, 400, {
+    error: 'Unknown admin action.'
+  });
+}
