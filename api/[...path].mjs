@@ -21,8 +21,13 @@ const attempts = new Map();
 const signupAttempts = new Map();
 
 export default async function handler(req, res) {
-  const path = (req.url || '/').split('?')[0].replace(/\/+$/, '') || '/';
-  try {
+  const url = new URL(req.url || '/', 'https://fwr.local');
+const routePath = req.query?.path;
+const path = (Array.isArray(routePath) && routePath.length
+  ? '/api/' + routePath.join('/')
+  : typeof routePath === 'string' && routePath
+    ? '/api/' + routePath
+    : url.pathname).replace(/\/+$/, '') || '/';
     if (path === '/api/content' && req.method === 'GET') {
       const content = await loadPublished();
       return send(res, 200, content, { 'Cache-Control': 'public, max-age=30, s-maxage=30' });
