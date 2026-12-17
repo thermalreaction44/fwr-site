@@ -15,11 +15,11 @@
       },
       "calendar/0.1": {
         "page": "calendar",
-        "order": 2
+        "order": 3
       },
       "calendar/0.2": {
         "page": "calendar",
-        "order": 3
+        "order": 4
       },
       "@races": {
         "page": "calendar",
@@ -53,6 +53,38 @@
         "underline": false,
         "hide": false,
         "page": "calendar"
+      },
+      "home/0.1": {
+        "page": "home",
+        "order": 0
+      },
+      "home/0.2": {
+        "page": "home",
+        "order": 1
+      },
+      "home/0.3": {
+        "page": "home",
+        "order": 2
+      },
+      "home/0.4": {
+        "page": "home",
+        "order": 3
+      },
+      "home/0.5": {
+        "page": "home",
+        "order": 4
+      },
+      "home/0.6": {
+        "page": "home",
+        "order": 6
+      },
+      "home/0.7": {
+        "page": "home",
+        "order": 5
+      },
+      "calendar/0.3": {
+        "page": "calendar",
+        "order": 2
       }
     },
     "items": {},
@@ -60,12 +92,14 @@
     "faq": [],
     "races": [],
     "dropdowns": [],
-    "extents": {
-      "calendar": 0
-    },
+    "extents": {},
     "drawings": [],
-    "calendarContent": {}
+    "calendarContent": {},
+    "sizes": {
+      "home": 0,
+      "calendar": 0
+    }
   },
   "images": [],
-  "publishedAt": "2026-12-17T20:55:10.782Z"
+  "publishedAt": "2026-12-17T20:56:38.220Z"
 }
