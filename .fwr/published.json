@@ -48,10 +48,12 @@
     "faq": [],
     "races": [],
     "dropdowns": [],
-    "extents": {},
+    "extents": {
+      "calendar": 0
+    },
     "drawings": [],
     "calendarContent": {}
   },
   "images": [],
-  "publishedAt": "2026-12-17T20:34:16.615Z"
+  "publishedAt": "2026-12-17T20:35:45.719Z"
 }
