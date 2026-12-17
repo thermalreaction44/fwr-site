@@ -48,9 +48,11 @@
     "faq": [],
     "races": [],
     "dropdowns": [],
-    "extents": {},
+    "extents": {
+      "calendar": 0
+    },
     "drawings": [],
     "calendarContent": {}
   },
-  "savedAt": "2026-12-17T20:34:14.460Z"
+  "savedAt": "2026-12-17T20:35:43.859Z"
 }
