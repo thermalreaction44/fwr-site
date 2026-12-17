@@ -41,6 +41,18 @@
       "calendar/0.0.0": {
         "page": "calendar",
         "hide": true
+      },
+      "@in:@races|0": {
+        "text": "Season 3 Calendar",
+        "font": "Bebas Neue",
+        "px": 50,
+        "color": "#00aaff",
+        "align": "center",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "hide": false,
+        "page": "calendar"
       }
     },
     "items": {},
@@ -55,5 +67,5 @@
     "calendarContent": {}
   },
   "images": [],
-  "publishedAt": "2026-12-17T20:35:45.719Z"
+  "publishedAt": "2026-12-17T20:55:10.782Z"
 }
