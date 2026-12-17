@@ -4,6 +4,10 @@
       "calendar/0.1.0": {
         "page": "calendar",
         "hide": true
+      },
+      "calendar/0.2.0": {
+        "page": "calendar",
+        "hide": true
       }
     },
     "items": {},
@@ -15,5 +19,5 @@
     "drawings": [],
     "calendarContent": {}
   },
-  "savedAt": "2026-12-17T20:32:22.940Z"
+  "savedAt": "2026-12-17T20:32:39.511Z"
 }
