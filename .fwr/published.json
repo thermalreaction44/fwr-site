@@ -4,6 +4,10 @@
       "calendar/0.1.0": {
         "page": "calendar",
         "hide": true
+      },
+      "calendar/0.2.0": {
+        "page": "calendar",
+        "hide": true
       }
     },
     "items": {},
@@ -16,5 +20,5 @@
     "calendarContent": {}
   },
   "images": [],
-  "publishedAt": "2026-12-17T20:32:24.709Z"
+  "publishedAt": "2026-12-17T20:32:41.414Z"
 }
