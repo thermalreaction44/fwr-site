@@ -97,8 +97,9 @@
     "calendarContent": {},
     "sizes": {
       "home": 0,
-      "calendar": 0
+      "calendar": 0,
+      "standings": 0
     }
   },
-  "savedAt": "2026-12-17T20:56:36.319Z"
+  "savedAt": "2026-12-17T20:57:08.955Z"
 }
