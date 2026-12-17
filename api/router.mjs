@@ -229,14 +229,14 @@ function token() {
   return process.env.GITHUB_TOKEN.trim().replace(/^["']+|["']+$/g, '').replace(/^(Bearer|token)\s+/i, '');
 }
 async function github(path, options) {
-  const response = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}${options ? '' : '?ref=' + encodeURIComponent(BRANCH)}`, Object.assign({
-    headers:{
+  const response = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}${options ? '' : '?ref=' + encodeURIComponent(BRANCH)}`, Object.assign({}, options, {
+    headers: Object.assign({
       Authorization:`Bearer ${token()}`,
       'X-GitHub-Api-Version':'2022-11-28',
       'Accept':'application/vnd.github+json',
       'User-Agent':'FWR-Website'
-    }
-  }, options || {}));
+    }, options && options.headers)
+  }));
   if (response.status===404) { if (options) throw new Error('GitHub write failed: check the fwr-data branch and token access.'); return null; }
   const data=await response.json().catch(()=>({}));
   if (!response.ok) throw new Error(`GitHub storage error ${response.status}: ${response.status === 401 ? 'GITHUB_TOKEN is wrong or expired' : response.status === 403 ? 'token needs Contents: Read and write' : data.message || 'request failed'}`);
