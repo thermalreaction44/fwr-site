@@ -1,0 +1,19 @@
+{
+  "site": {
+    "mods": {
+      "calendar/0.1.0": {
+        "page": "calendar",
+        "hide": true
+      }
+    },
+    "items": {},
+    "pages": [],
+    "faq": [],
+    "races": [],
+    "dropdowns": [],
+    "extents": {},
+    "drawings": [],
+    "calendarContent": {}
+  },
+  "savedAt": "2026-12-17T20:32:22.940Z"
+}
