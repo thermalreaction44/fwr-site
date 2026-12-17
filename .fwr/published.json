@@ -97,9 +97,10 @@
     "calendarContent": {},
     "sizes": {
       "home": 0,
-      "calendar": 0
+      "calendar": 0,
+      "standings": 0
     }
   },
   "images": [],
-  "publishedAt": "2026-12-17T20:56:38.220Z"
+  "publishedAt": "2026-12-17T20:57:10.862Z"
 }
