@@ -227,7 +227,7 @@ async function github(path, options) {
   }, options || {}));
   if (response.status===404) { if (options) throw new Error('GitHub write failed: check the fwr-data branch and token access.'); return null; }
   const data=await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(`GitHub storage error ${response.status}: ${data.message || 'request failed'}`);
+  if (!response.ok) throw new Error(`GitHub storage error ${response.status}: ${response.status === 401 ? 'GITHUB_TOKEN is wrong or expired' : response.status === 403 ? 'token needs Contents: Read and write' : data.message || 'request failed'}`);
   return data;
 }
 async function getFile(path) {
@@ -247,14 +247,16 @@ async function getJson(path,fallback) {
   } catch(_){return fallback;}
 }
 async function putRaw(path, base64, message) {
+  for (let attempt = 0; ; attempt++) {
   const old=await getFile(path);
   const body={message,content:base64,branch:BRANCH};
   if(old)body.sha=old.sha;
-  await github(path,{
+  try { return await github(path,{
     method:'PUT',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(body)
-  });
+  }); } catch (e) { if (attempt > 2 || !/ (409|422):/.test(e.message)) throw e; }
+  }
 }
 async function putJson(path,value,message) {
   await putRaw(path,Buffer.from(JSON.stringify(value,null,2)).toString('base64'),message);
