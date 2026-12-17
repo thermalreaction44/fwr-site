@@ -11,11 +11,11 @@
       },
       "calendar/0.0": {
         "page": "calendar",
-        "order": 0
+        "order": 1
       },
       "calendar/0.1": {
         "page": "calendar",
-        "order": 1
+        "order": 2
       },
       "calendar/0.2": {
         "page": "calendar",
@@ -23,7 +23,24 @@
       },
       "@races": {
         "page": "calendar",
-        "order": 2
+        "order": 0
+      },
+      "calendar/0.0.2": {
+        "page": "calendar",
+        "w": 100,
+        "hide": true
+      },
+      "calendar/0.0.3": {
+        "page": "calendar",
+        "hide": true
+      },
+      "calendar/0.0.1": {
+        "page": "calendar",
+        "hide": true
+      },
+      "calendar/0.0.0": {
+        "page": "calendar",
+        "hide": true
       }
     },
     "items": {},
@@ -36,5 +53,5 @@
     "calendarContent": {}
   },
   "images": [],
-  "publishedAt": "2026-12-17T20:32:54.661Z"
+  "publishedAt": "2026-12-17T20:34:16.615Z"
 }
