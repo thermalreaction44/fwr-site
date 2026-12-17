@@ -87,7 +87,35 @@
         "order": 2
       }
     },
-    "items": {},
+    "items": {
+      "calendar": [
+        {
+          "id": "t1797541651339",
+          "type": "text",
+          "text": "SCHEDULE",
+          "x": 15.770848199172624,
+          "y": 1363.857177734375,
+          "w": 70,
+          "size": "L",
+          "color": "#0077ff",
+          "font": "Bebas Neue",
+          "align": "center",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "px": 50
+        },
+        {
+          "id": "i1797541719616",
+          "type": "img",
+          "img": "0067e4b911f9b73f9a2e",
+          "alt": "1953.png",
+          "x": 3.7396024178567497,
+          "y": 1446.1428527832031,
+          "w": 93.73263682333048
+        }
+      ]
+    },
     "pages": [],
     "faq": [],
     "races": [],
@@ -101,5 +129,5 @@
       "standings": 0
     }
   },
-  "savedAt": "2026-12-17T20:57:08.955Z"
+  "savedAt": "2026-12-17T21:09:00.562Z"
 }
