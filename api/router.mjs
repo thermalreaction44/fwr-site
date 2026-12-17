@@ -51,6 +51,18 @@ const path = (Array.isArray(routePath) && routePath.length
       await putJson('.fwr/draft.json', { site, savedAt: new Date().toISOString() }, 'Save private FWR admin draft');
       return send(res, 200, { ok: true });
     }
+    if (path === '/api/admin/check' && req.method === 'GET') {
+      if (!validSession(req)) return unauthorized(res);
+      const t = token();
+      const get = (u) => fetch(u, { headers: { Authorization: `Bearer ${t}`, 'User-Agent': 'FWR-Website' } });
+      const repo = await get(`${API}/repos/${OWNER}/${REPO}`);
+      const branch = await get(`${API}/repos/${OWNER}/${REPO}/branches/${BRANCH}`);
+      return send(res, 200, {
+        tokenType: t.startsWith('github_pat_') ? 'fine-grained' : t.startsWith('ghp_') ? 'classic' : 'NOT a GitHub token',
+        tokenLength: t.length, repoStatus: repo.status, branch: BRANCH, branchStatus: branch.status,
+        deployedFor: process.env.VERCEL_ENV || 'unknown'
+      }, { 'Cache-Control': 'no-store' });
+    }
     if (path === '/api/upload' && req.method === 'POST') {
       if (!validSession(req)) return unauthorized(res);
       const body = await readJson(req);
@@ -214,7 +226,7 @@ function readJson(req) {
 }
 function token() {
   if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is not set in Vercel.');
-  return process.env.GITHUB_TOKEN;
+  return process.env.GITHUB_TOKEN.trim().replace(/^["']+|["']+$/g, '').replace(/^(Bearer|token)\s+/i, '');
 }
 async function github(path, options) {
   const response = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}${options ? '' : '?ref=' + encodeURIComponent(BRANCH)}`, Object.assign({
