@@ -8,6 +8,22 @@
       "calendar/0.2.0": {
         "page": "calendar",
         "hide": true
+      },
+      "calendar/0.0": {
+        "page": "calendar",
+        "order": 0
+      },
+      "calendar/0.1": {
+        "page": "calendar",
+        "order": 1
+      },
+      "calendar/0.2": {
+        "page": "calendar",
+        "order": 3
+      },
+      "@races": {
+        "page": "calendar",
+        "order": 2
       }
     },
     "items": {},
@@ -19,5 +35,5 @@
     "drawings": [],
     "calendarContent": {}
   },
-  "savedAt": "2026-12-17T20:32:39.511Z"
+  "savedAt": "2026-12-17T20:32:52.870Z"
 }
