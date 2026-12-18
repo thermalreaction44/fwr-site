@@ -45,7 +45,7 @@
       "@in:@races|0": {
         "text": "Season 3 Calendar",
         "font": "Bebas Neue",
-        "px": 50,
+        "px": 60,
         "color": "#00aaff",
         "align": "center",
         "bold": true,
@@ -132,5 +132,5 @@
   "images": [
     "0067e4b911f9b73f9a2e"
   ],
-  "publishedAt": "2026-12-18T06:34:59.568Z"
+  "publishedAt": "2026-12-18T06:35:50.474Z"
 }
