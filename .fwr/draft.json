@@ -45,7 +45,7 @@
       "@in:@races|0": {
         "text": "Season 3 Calendar",
         "font": "Bebas Neue",
-        "px": 50,
+        "px": 60,
         "color": "#00aaff",
         "align": "center",
         "bold": true,
@@ -129,5 +129,5 @@
       "standings": 0
     }
   },
-  "savedAt": "2026-12-18T06:34:57.771Z"
+  "savedAt": "2026-12-18T06:35:48.748Z"
 }
