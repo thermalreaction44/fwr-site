@@ -153,6 +153,22 @@
           "bold": false,
           "italic": false,
           "underline": false
+        },
+        {
+          "id": "t1797575321075",
+          "type": "text",
+          "text": "NATIONS CUP CALENDAR",
+          "x": 20.753472041936575,
+          "y": 1968.5,
+          "w": 70,
+          "size": "L",
+          "color": "#0059ff",
+          "font": "Bebas Neue",
+          "align": "center",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "px": 28
         }
       ]
     },
@@ -173,5 +189,5 @@
     "0067e4b911f9b73f9a2e",
     "b77c9716ac722b4243af"
   ],
-  "publishedAt": "2026-12-18T06:28:30.253Z"
+  "publishedAt": "2026-12-18T06:29:22.006Z"
 }
