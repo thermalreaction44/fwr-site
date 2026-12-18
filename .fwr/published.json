@@ -138,6 +138,21 @@
           "italic": false,
           "underline": false,
           "px": 40
+        },
+        {
+          "id": "t1797575269788",
+          "type": "text",
+          "text": "New text",
+          "x": 4,
+          "y": 1573,
+          "w": 70,
+          "size": "L",
+          "color": "#ffffff",
+          "font": "Space Grotesk",
+          "align": "left",
+          "bold": false,
+          "italic": false,
+          "underline": false
         }
       ]
     },
@@ -158,5 +173,5 @@
     "0067e4b911f9b73f9a2e",
     "b77c9716ac722b4243af"
   ],
-  "publishedAt": "2026-12-18T06:27:42.076Z"
+  "publishedAt": "2026-12-18T06:28:24.025Z"
 }
